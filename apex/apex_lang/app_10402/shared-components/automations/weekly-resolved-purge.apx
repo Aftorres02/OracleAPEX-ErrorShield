@@ -1,18 +1,14 @@
 automation weekly-resolved-purge (
     name: Weekly Resolved Incident Purge (dry run)
     execution {
-        type: scheduled
         scheduleExpression: FREQ=WEEKLY;BYDAY=SUN;BYHOUR=3;BYMINUTE=0
-        scheduleStatus: disabled
-        actionsInitiatedOn: rowsReturned
     }
     source {
-        location: localDatabase
         type: sqlQuery
         sqlQuery:
             ```sql
             select si.shield_incident_id                                  as shield_incident_id
-              from ersh_shield_incidents si
+              from ersh_shield_incidents_vw si
              where si.resolved_yn = 'Y'
                and si.resolved_on < systimestamp - interval '90' day
             ```
@@ -21,7 +17,6 @@ automation weekly-resolved-purge (
         primaryKeyColumn: SHIELD_INCIDENT_ID
     }
     actionExecution {
-        commit: once
         maxRowsToProcess: 500
         actionErrorHandling: terminate
     }
@@ -33,8 +28,6 @@ automation weekly-resolved-purge (
         name: Log Purge Candidate
         type: executeCode
         source {
-            location: localDatabase
-            language: plsql
             plsqlCode:
                 ```plsql
                 apex_automation.log_info(
@@ -45,8 +38,7 @@ automation weekly-resolved-purge (
         execution {
             sequence: 10
         }
-        error {
-            stopExecutionOnError: true
-        }
     )
+
 )
+

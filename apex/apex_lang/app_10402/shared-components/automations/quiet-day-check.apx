@@ -1,13 +1,11 @@
 automation quiet-day-check (
     name: Quiet Day Check
     execution {
-        type: scheduled
         scheduleExpression: FREQ=DAILY;BYHOUR=7;BYMINUTE=0
         scheduleStatus: active
         actionsInitiatedOn: noRowsReturned
     }
     source {
-        location: localDatabase
         type: sqlQuery
         sqlQuery:
             ```sql
@@ -29,8 +27,6 @@ automation quiet-day-check (
         name: Log Quiet Day
         type: executeCode
         source {
-            location: localDatabase
-            language: plsql
             plsqlCode:
                 ```plsql
                 apex_automation.log_info(
@@ -41,8 +37,7 @@ automation quiet-day-check (
         execution {
             sequence: 10
         }
-        error {
-            stopExecutionOnError: true
-        }
     )
+
 )
+

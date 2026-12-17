@@ -1,8 +1,9 @@
 -- =============================================================================
 -- ErrorShield Error Lab — uninstall (consumer schema)
 -- =============================================================================
--- Removes everything install_error_lab.sql created: app 10402, the ELAB_*
--- objects, and the three ErrorShield registrations from elab_seed.sql.
+-- Removes everything install_error_lab.sql created: app 10402 (and with it
+-- its ten automations and their APEX-managed schedules), the ELAB_* objects,
+-- and the three ErrorShield registrations from elab_seed.sql.
 --
 -- Leaves the incidents the lab already recorded in the owner schema alone —
 -- they are real history, cleared the normal way (resolve, or
@@ -13,7 +14,7 @@
 --
 -- &1 = APEX workspace that owns the consumer schema (e.g. DEV_AI_1).
 --
--- @ticket ERSH-049
+-- @ticket ERSH-049, ERSH-053
 -- =============================================================================
 
 set serveroutput on size unlimited;
@@ -90,6 +91,11 @@ declare
     end if;
   end drop_if_exists;
 begin
+  drop_if_exists(
+      p_object_type                   => 'PACKAGE'
+    , p_object_name                   => 'ELAB_AUTOMATION_API'
+  );
+
   drop_if_exists(
       p_object_type                   => 'PACKAGE'
     , p_object_name                   => 'ELAB_ERRORS_API'

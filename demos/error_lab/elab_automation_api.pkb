@@ -1,10 +1,11 @@
-create or replace package body ersh_demo_automation_api as
+create or replace package body elab_automation_api
+as
 
   gc_scope_prefix     constant varchar2(31) := lower($$plsql_unit) || '.';
   -- Component type recorded on every incident this lab raises. The incidents
   -- view strips the APEX_APPLICATION_ prefix, so it shows as "Automations".
   gc_component_type   constant varchar2(30 char) := 'APEX_APPLICATION_AUTOMATIONS';
-  -- Scheduled on purpose but never enabled, so page 1600 always has one
+  -- Scheduled on purpose but never enabled, so the app always has one
   -- automation that has never run.
   gc_always_disabled  constant varchar2(255 char) := 'weekly-resolved-purge';
 
@@ -16,14 +17,22 @@ create or replace package body ersh_demo_automation_api as
 
 
   /**
-   * Records a failed automation action in ErrorShield. See the spec.
+   * Records a failed automation action in ErrorShield: one logger_logs error
+   * row plus one ersh_shield_incidents hit (component "Automations"). Called
+   * from an action's own exception handler, right before it re-raises, so
+   * the failure shows up on the admin app's Incidents page. Never raises — a
+   * failure in observability must not mask the action's own error.
+   *
+   * Runs in the consumer schema: both writes go through Logger and
+   * ersh_error_handler_api (definer's rights), so they land in the owner's
+   * tables with no DML grant on them.
    *
    * @example
    *   begin
-   *     execute immediate 'select 1 from ersh_demo_missing_table';
+   *     execute immediate 'select 1 from elab_missing_table';
    *   exception
    *     when others then
-   *       ersh_demo_automation_api.report_failure(
+   *       elab_automation_api.report_failure(
    *           p_static_id     => 'nightly-archive-export'
    *         , p_sqlcode       => sqlcode
    *         , p_error_message => sqlerrm
@@ -33,6 +42,7 @@ create or replace package body ersh_demo_automation_api as
    *   /
    *
    * @issue ERSH-050
+   * @issue ERSH-053
    * @author Angel Flores (Consultant)
    * @created October 4, 2026
    *
@@ -49,7 +59,7 @@ create or replace package body ersh_demo_automation_api as
     l_scope        logger_logs.scope%type := gc_scope_prefix || 'report_failure';
     l_params       logger.tab_param;
     l_logger_id    logger_logs.id%type;
-    l_incident_id  ersh_shield_incidents.shield_incident_id%type;
+    l_incident_id  ersh_shield_incidents_vw.shield_incident_id%type;
   begin
     -- Log full details (autonomous commit inside logger; failure is silent)
     begin
@@ -97,17 +107,22 @@ create or replace package body ersh_demo_automation_api as
 
 
   /**
-   * Enables every lab schedule except gc_always_disabled. See the spec.
+   * Enables the schedule of every scheduled automation in the lab app except
+   * gc_always_disabled. `apex import` brings every scheduled automation in as
+   * Disabled, whatever the source says, so install_error_lab.sql calls this
+   * right after the import. Opens (and closes) its own APEX session for the
+   * lab app: apex_appl_automations only returns the running app's workspace.
    *
    * @example
    *   set serveroutput on
    *   begin
-   *     ersh_demo_automation_api.enable_schedules;
-   *     dbms_output.put_line('Automation Lab schedules enabled.');
+   *     elab_automation_api.enable_schedules;
+   *     dbms_output.put_line('Error Lab schedules enabled.');
    *   end;
    *   /
    *
    * @issue ERSH-050
+   * @issue ERSH-053
    * @author Angel Flores (Consultant)
    * @created October 4, 2026
    */
@@ -122,7 +137,7 @@ create or replace package body ersh_demo_automation_api as
     apex_session.create_session(
         p_app_id                            => gc_application_id
       , p_page_id                           => 1
-      , p_username                          => 'ERSH_AUTOMATION_LAB'
+      , p_username                          => 'ELAB_AUTOMATIONS'
     );
     l_session_created_yn := 'Y';
 
@@ -163,17 +178,22 @@ create or replace package body ersh_demo_automation_api as
 
 
   /**
-   * Runs every enabled automation of the lab app once. See the spec.
+   * Runs every enabled automation of the lab app once, right now, through
+   * apex_automation.execute, so the automation log and the Incidents page
+   * have rows without waiting for each schedule. Opens (and closes) its own
+   * APEX session for the lab app. Automations that fail on purpose are
+   * logged as a warning and do not stop the rest.
    *
    * @example
    *   set serveroutput on
    *   begin
-   *     ersh_demo_automation_api.execute_all;
-   *     dbms_output.put_line('Automation Lab executions done.');
+   *     elab_automation_api.execute_all;
+   *     dbms_output.put_line('Error Lab automations executed.');
    *   end;
    *   /
    *
    * @issue ERSH-050
+   * @issue ERSH-053
    * @author Angel Flores (Consultant)
    * @created October 4, 2026
    */
@@ -188,7 +208,7 @@ create or replace package body ersh_demo_automation_api as
     apex_session.create_session(
         p_app_id                            => gc_application_id
       , p_page_id                           => 1
-      , p_username                          => 'ERSH_AUTOMATION_LAB'
+      , p_username                          => 'ELAB_AUTOMATIONS'
     );
     l_session_created_yn := 'Y';
 
@@ -232,5 +252,5 @@ create or replace package body ersh_demo_automation_api as
   end execute_all;
 
 
-end ersh_demo_automation_api;
+end elab_automation_api;
 /

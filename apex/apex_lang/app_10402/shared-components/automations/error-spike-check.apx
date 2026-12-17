@@ -1,14 +1,11 @@
 automation error-spike-check (
     name: Logger Error Spike Check
     execution {
-        type: scheduled
         scheduleExpression: FREQ=MINUTELY;INTERVAL=30
         scheduleStatus: active
         actionsInitiatedOn: functionBodyReturningBoolean
     }
     source {
-        location: localDatabase
-        language: plsql
         plsqlFunctionBody:
             ```plsql
             declare
@@ -19,7 +16,7 @@ automation error-spike-check (
                 from logger_logs l
                where l.logger_level = logger.g_error
                  and l.time_stamp  >= systimestamp - interval '1' hour;
-
+            
               return l_count >= 5;
             end;
             ```
@@ -35,8 +32,6 @@ automation error-spike-check (
         name: Warn Error Spike
         type: executeCode
         source {
-            location: localDatabase
-            language: plsql
             plsqlCode:
                 ```plsql
                 declare
@@ -47,7 +42,7 @@ automation error-spike-check (
                     from logger_logs l
                    where l.logger_level = logger.g_error
                      and l.time_stamp  >= systimestamp - interval '1' hour;
-
+                
                   apex_automation.log_warn(
                       p_message => 'Error spike: ' || l_count || ' Logger errors in the last hour.'
                   );
@@ -57,8 +52,7 @@ automation error-spike-check (
         execution {
             sequence: 10
         }
-        error {
-            stopExecutionOnError: true
-        }
     )
+
 )
+

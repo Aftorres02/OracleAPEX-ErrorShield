@@ -6,6 +6,12 @@
 -- the lab raises lands in the OWNER schema's ersh_shield_incidents (definer's
 -- rights), where the admin app (10400) shows it.
 --
+-- The app also owns ten APEX Automations (elab_automation_api). The install
+-- enables their schedules and runs each one once; three fail on purpose and
+-- report themselves to ErrorShield, component "Automations". The admin app
+-- does not list these automations (APEX only shows them to their own
+-- workspace), only the errors they report.
+--
 -- Not part of release/_release.sql — like the 10401 demo, it is optional.
 --
 -- Prerequisites (once per consumer schema):
@@ -27,7 +33,7 @@
 -- the fixed id 10402 (a plain `apex import` without -id mints a new id on
 -- every run).
 --
--- @ticket ERSH-049
+-- @ticket ERSH-049, ERSH-053
 -- =============================================================================
 
 set serveroutput on size unlimited;
@@ -71,6 +77,8 @@ prompt *** Tables ***
 prompt *** Package ***
 @@elab_errors_api.pks
 @@elab_errors_api.pkb
+@@elab_automation_api.pks
+@@elab_automation_api.pkb
 
 prompt *** Seed data and ErrorShield registrations ***
 @@elab_seed.sql
@@ -118,6 +126,21 @@ begin
       , 'apex import did not create application &elab_app_id.. Check the import output above.'
     );
   end if;
+end;
+/
+
+
+
+prompt *** Enabling automation schedules (apex import brings every schedule in as Disabled) ***
+begin
+  elab_automation_api.enable_schedules;
+end;
+/
+
+
+prompt *** Running every enabled automation once ***
+begin
+  elab_automation_api.execute_all;
 end;
 /
 

@@ -42,14 +42,5 @@ prompt @../views/ersh_job_executions_vw.sql
 prompt @../views/ersh_jobs_running_vw.sql
 @@../views/ersh_jobs_running_vw.sql
 
-prompt @../views/ersh_apex_automations_vw.sql
-@@../views/ersh_apex_automations_vw.sql
-
-prompt @../views/ersh_apex_automation_executions_vw.sql
-@@../views/ersh_apex_automation_executions_vw.sql
-
-prompt @../views/ersh_apex_automation_messages_vw.sql
-@@../views/ersh_apex_automation_messages_vw.sql
-
 prompt @../views/ersh_home_kpis_vw.sql
 @@../views/ersh_home_kpis_vw.sql

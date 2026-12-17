@@ -4,9 +4,6 @@ automation health-snapshot (
         type: onDemand
         actionsInitiatedOn: always
     }
-    actionExecution {
-        actionErrorHandling: ignore
-    }
     comments {
         comments: On demand. Two actions: incident counts, then Logger and scheduler counts.
     }
@@ -15,8 +12,6 @@ automation health-snapshot (
         name: Snapshot Incidents
         type: executeCode
         source {
-            location: localDatabase
-            language: plsql
             plsqlCode:
                 ```plsql
                 declare
@@ -28,7 +23,7 @@ automation health-snapshot (
                     into l_open
                        , l_regressions
                     from ersh_shield_incidents_vw i;
-
+                
                   apex_automation.log_info(
                       p_message => 'Incidents: ' || l_open || ' open, ' || l_regressions || ' regressions.'
                   );
@@ -47,8 +42,6 @@ automation health-snapshot (
         name: Snapshot Logger and Jobs
         type: executeCode
         source {
-            location: localDatabase
-            language: plsql
             plsqlCode:
                 ```plsql
                 declare
@@ -60,15 +53,15 @@ automation health-snapshot (
                     from logger_logs l
                    where l.logger_level = logger.g_error
                      and l.time_stamp  >= systimestamp - interval '1' day;
-
+                
                   select count(1)
                     into l_enabled_jobs
                     from user_scheduler_jobs j
                    where j.enabled = 'TRUE';
-
+                
                   apex_automation.log_info(
                       p_message => 'Logger: ' || l_errors_24h || ' errors in 24h. Scheduler: '
-                                   || l_enabled_jobs || ' enabled jobs.'
+                                   || l_enabled_jobs || ' enabled jobs in this schema.'
                   );
                 end;
                 ```
@@ -80,4 +73,6 @@ automation health-snapshot (
             stopExecutionOnError: false
         }
     )
+
 )
+
