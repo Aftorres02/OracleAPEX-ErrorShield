@@ -1,7 +1,6 @@
 automation heartbeat (
     name: Automation Heartbeat
     execution {
-        type: scheduled
         scheduleExpression: FREQ=MINUTELY;INTERVAL=30
         scheduleStatus: active
         actionsInitiatedOn: always
@@ -10,15 +9,13 @@ automation heartbeat (
         actionErrorHandling: terminate
     }
     comments {
-        comments: Every 30 minutes. Always succeeds, so the executions report always has a healthy row.
+        comments: Every 30 minutes. Always succeeds, so the automation log always has a healthy run.
     }
 
     action log-heartbeat (
         name: Log Heartbeat
         type: executeCode
         source {
-            location: localDatabase
-            language: plsql
             plsqlCode:
                 ```plsql
                 apex_automation.log_info(
@@ -29,8 +26,7 @@ automation heartbeat (
         execution {
             sequence: 10
         }
-        error {
-            stopExecutionOnError: true
-        }
     )
+
 )
+

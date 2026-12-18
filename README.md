@@ -68,6 +68,13 @@ These are consequences of decisions already made, not open bugs.
 > other ERSH preference are global to the owner schema — a consumer app
 > can't set its own support address.
 
+> **The admin app does not list a consumer workspace's APEX Automations,
+> only their errors.** Inside an APEX session, APEX's automation views
+> (`apex_appl_automations`, `apex_automation_log`) only return the running
+> app's workspace, and no grant or synonym changes that. An automation
+> that reports its failures through `ersh_error_handler_api` still shows
+> up on the Incidents page. The Error Lab (10402) shows how.
+
 The first two have security implications beyond UX — see
 [`SECURITY.md`](SECURITY.md#known-limitations-with-security-implications)
 for those, plus one more (a silent Logger version downgrade on release)

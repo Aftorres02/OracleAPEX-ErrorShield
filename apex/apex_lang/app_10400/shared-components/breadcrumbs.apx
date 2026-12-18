@@ -14,22 +14,6 @@ breadcrumb breadcrumb (
         }
     )
 
-    entry apex-automations (
-        name: APEX automations
-        pageNumber: 1600
-        execution {
-            sequence: 10
-        }
-        appearance {
-            parentEntry: @jobs-dashboard
-        }
-        link {
-            target: {
-                page: 1600
-            }
-        }
-    )
-
     entry home (
         name: Home
         pageNumber: 1

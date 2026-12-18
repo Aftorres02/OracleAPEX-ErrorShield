@@ -97,44 +97,7 @@ execution history. Takes one to two minutes.
 **Done when:** the Incidents list (page 100), Logger Logs (page 400), and
 Jobs Dashboard (page 1000) all show data instead of empty reports.
 
-## Step 5 — Install the Automation Lab (optional)
-
-The "APEX Automations" page (1600) reads APEX's own dictionary views
-(`apex_appl_automations`, `apex_automation_log`,
-`apex_automation_msg_log`) — there is no table to insert into. The
-Automation Lab is a small demo app (10403) that only owns ten real
-automations. Install it connected as the same owner schema, from the repo
-root, passing the workspace the admin app lives in:
-
-```bash
-sql <connection-as-owner-schema> @demos/automation_lab/install_automation_lab.sql ERSH_DEMO_WS
-```
-
-It installs `ersh_demo_automation_api`, imports app 10403, and runs every
-enabled automation once so the executions and messages reports have rows
-right away. Run more executions at any time with:
-
-```sql
-exec ersh_demo_automation_api.execute_all;
-```
-
-> **Why the owner workspace, never a consumer one:** inside an APEX
-> session those dictionary views only return the workspace the running app
-> belongs to. An automation in a consumer's workspace can never show up on
-> page 1600 of an admin app running in the owner's workspace.
-
-The ten cover every combination the page can show: scheduled and on
-demand, active and disabled, the four "actions initiated on" modes, the
-three error-handling modes, one batch with a single failed row, and three
-that fail on purpose and report themselves to ErrorShield (they also show
-up on the Incidents page, component "Automations").
-
-> **Most of these keep running.** Seven are scheduled and active (every 30
-> minutes, hourly, or daily), and the nightly archive export fails every
-> night on purpose. Remove the whole lab with
-> `@demos/automation_lab/uninstall_automation_lab.sql ERSH_DEMO_WS`.
-
-## Step 6 — Install the Error Lab in a consumer schema (optional)
+## Step 5 — Install the Error Lab in a consumer schema (optional)
 
 Everything above lives in the owner schema. The Error Lab (app 10402) shows
 the other half: a separate application schema that reaches ErrorShield
@@ -160,18 +123,48 @@ sql <connection-as-consumer-schema> @demos/error_lab/install_error_lab.sql <CONS
 ```
 
 It creates two small tables (`elab_customers`, `elab_orders`), the
-`elab_errors_api` package, seed rows, three ErrorShield registrations (two
-friendly constraint messages and one business error code), and imports app
-10402. Each scenario is a card whose badge says what to expect:
-**Incident** (logged, recorded, masked) or **Friendly message** (shown as
-written, nothing recorded). Every lesson page lists the incidents it has
-raised so far, and the Overview page lists them across all lessons.
+`elab_errors_api` and `elab_automation_api` packages, seed rows, three
+ErrorShield registrations (two friendly constraint messages and one
+business error code), and imports app 10402. Each scenario is a card whose
+badge says what to expect: **Incident** (logged, recorded, masked) or
+**Friendly message** (shown as written, nothing recorded). Every lesson
+page lists the incidents it has raised so far, and the Overview page lists
+them across all lessons.
 
-> **Unlike the Automation Lab, this one belongs in a consumer workspace.**
-> Errors raised there still land in the owner's tables (definer's rights),
-> which is exactly what the lab demonstrates. Remove it with
-> `@demos/error_lab/uninstall_error_lab.sql <CONSUMER_WORKSPACE>`; the
-> incidents it already recorded stay in the owner schema as history.
+Errors raised there still land in the owner's tables (definer's rights),
+which is exactly what the lab demonstrates. Remove it with
+`@demos/error_lab/uninstall_error_lab.sql <CONSUMER_WORKSPACE>`; the
+incidents it already recorded stay in the owner schema as history.
+
+### The lab's APEX Automations
+
+App 10402 also owns ten APEX Automations (Shared Components →
+Automations). They cover scheduled and on demand, active and disabled, the
+four "actions initiated on" modes, the three error-handling modes, and one
+batch with a single failed row. The install enables their schedules and
+runs each one once. Run them all again at any time, connected as the
+consumer schema:
+
+```sql
+exec elab_automation_api.execute_all;
+```
+
+Three of them fail on purpose (`nightly-archive-export`,
+`retry-queue-drainer`, and row 3 of `partial-batch`) and report themselves
+through `ersh_error_handler_api`. Their errors show on the admin app's
+Incidents page (100), component "Automations", and in the lab's own
+Overview page, with an empty Lesson column because no page raised them.
+
+> **The admin app shows their errors, not the automations.** Inside an
+> APEX session, APEX's automation views only return the running app's
+> workspace, so app 10400 cannot list automations that live in a consumer
+> workspace. Look at their runs and messages in App Builder, in the
+> consumer workspace (Shared Components → Automations, then the log of
+> each automation).
+
+> **Most of these keep running.** Seven are scheduled and active (every 30
+> minutes, hourly, or daily), and the nightly archive export fails every
+> night on purpose. Uninstalling the lab removes them with the app.
 
 ---
 

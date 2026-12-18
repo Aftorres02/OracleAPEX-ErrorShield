@@ -19,7 +19,7 @@ whenever sqlerror exit sql.sqlcode rollback
 begin
 wwv_flow_imp.import_begin (
  p_version_yyyy_mm_dd=>'2026.03.30'
-,p_release=>'26.1.5'
+,p_release=>'26.1.6'
 ,p_default_workspace_id=>14250927745975321
 ,p_default_application_id=>10402
 ,p_default_id_offset=>0
@@ -33,7 +33,7 @@ prompt APPLICATION 10402 - ErrorShield Error Lab
 -- Application Export:
 --   Application:     10402
 --   Name:            ErrorShield Error Lab
---   Date and Time:   04:37 Monday October 5, 2026
+--   Date and Time:   22:14 Thursday December 17, 2026
 --   Exported By:     WKSP_DEVAI1
 --   Flashback:       0
 --   Export Type:     Application Export
@@ -58,7 +58,7 @@ prompt APPLICATION 10402 - ErrorShield Error Lab
 --       Reports:
 --       E-Mail:
 --     Supporting Objects:  Included
---   Version:         26.1.5
+--   Version:         26.1.6
 --   Instance ID:     9052336394712143
 --
 
@@ -108,7 +108,7 @@ wwv_imp_workspace.create_flow(
 ,p_substitution_string_01=>'APP_NAME'
 ,p_substitution_value_01=>'ErrorShield Error Lab'
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_app_file_prefix,'')
-,p_files_version=>2461319043647
+,p_files_version=>2461392221246
 ,p_print_server_type=>'INSTANCE'
 ,p_file_storage=>'DB'
 ,p_is_pwa=>'Y'
@@ -547,7 +547,7 @@ wwv_flow_imp_shared.create_theme(
 ,p_default_required_label=>1610598484065263269
 ,p_default_navbar_list_template=>2849019392706229583
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_theme_file_prefix(42),'#APEX_FILES#themes/theme_42/26.1/')
-,p_files_version=>2461319043647
+,p_files_version=>2461392221246
 ,p_icon_library=>'FONTAPEX'
 ,p_javascript_file_urls=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '#APEX_FILES#libraries/apex/#MIN_DIRECTORY#widget.stickyWidget#MIN#.js?v=#APEX_VERSION#',
@@ -596,6 +596,452 @@ end;
 prompt --application/shared_components/globalization/dyntranslations
 begin
 null;
+end;
+/
+prompt --application/shared_components/automations/logger_error_spike_check
+begin
+wwv_flow_imp_shared.create_automation(
+ p_id=>wwv_flow_imp.id(100239592804851206)
+,p_name=>'Logger Error Spike Check'
+,p_static_id=>'error-spike-check'
+,p_trigger_type=>'POLLING'
+,p_polling_interval=>'FREQ=MINUTELY;INTERVAL=30'
+,p_polling_status=>'ACTIVE'
+,p_result_type=>'FUNC_BODY_RETURNING_BOOLEAN'
+,p_location=>'LOCAL'
+,p_query_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_count pls_integer;',
+'begin',
+'  select count(1)',
+'    into l_count',
+'    from logger_logs l',
+'   where l.logger_level = logger.g_error',
+'     and l.time_stamp  >= systimestamp - interval ''1'' hour;',
+'',
+'  return l_count >= 5;',
+'end;'))
+,p_function_body_language=>'PLSQL'
+,p_error_handling_type=>'ABORT'
+,p_comment=>'Every 30 minutes. Fires only when Logger recorded 5+ errors in the last hour.'
+);
+wwv_flow_imp_shared.create_automation_action(
+ p_id=>wwv_flow_imp.id(100239656756851207)
+,p_automation_id=>wwv_flow_imp.id(100239592804851206)
+,p_name=>'Warn Error Spike'
+,p_static_id=>'warn-error-spike'
+,p_execution_sequence=>10
+,p_action_type=>'NATIVE_PLSQL'
+,p_action_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_count pls_integer;',
+'begin',
+'  select count(1)',
+'    into l_count',
+'    from logger_logs l',
+'   where l.logger_level = logger.g_error',
+'     and l.time_stamp  >= systimestamp - interval ''1'' hour;',
+'',
+'  apex_automation.log_warn(',
+'      p_message => ''Error spike: '' || l_count || '' Logger errors in the last hour.''',
+'  );',
+'end;'))
+,p_action_clob_language=>'PLSQL'
+,p_location=>'LOCAL'
+,p_stop_execution_on_error=>true
+);
+end;
+/
+prompt --application/shared_components/automations/on_demand_health_snapshot
+begin
+wwv_flow_imp_shared.create_automation(
+ p_id=>wwv_flow_imp.id(100239291007851206)
+,p_name=>'On-Demand Health Snapshot'
+,p_static_id=>'health-snapshot'
+,p_trigger_type=>'API'
+,p_result_type=>'ALWAYS'
+,p_error_handling_type=>'IGNORE'
+,p_comment=>'On demand. Two actions: incident counts, then Logger and scheduler counts.'
+);
+wwv_flow_imp_shared.create_automation_action(
+ p_id=>wwv_flow_imp.id(100239315856851206)
+,p_automation_id=>wwv_flow_imp.id(100239291007851206)
+,p_name=>'Snapshot Incidents'
+,p_static_id=>'snapshot-incidents'
+,p_execution_sequence=>10
+,p_action_type=>'NATIVE_PLSQL'
+,p_action_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_open        pls_integer;',
+'  l_regressions pls_integer;',
+'begin',
+'  select count(case when i.incident_status = ''OPEN''       then 1 end)',
+'       , count(case when i.incident_status = ''REGRESSION'' then 1 end)',
+'    into l_open',
+'       , l_regressions',
+'    from ersh_shield_incidents_vw i;',
+'',
+'  apex_automation.log_info(',
+'      p_message => ''Incidents: '' || l_open || '' open, '' || l_regressions || '' regressions.''',
+'  );',
+'end;'))
+,p_action_clob_language=>'PLSQL'
+,p_location=>'LOCAL'
+,p_stop_execution_on_error=>false
+);
+wwv_flow_imp_shared.create_automation_action(
+ p_id=>wwv_flow_imp.id(100239493496851206)
+,p_automation_id=>wwv_flow_imp.id(100239291007851206)
+,p_name=>'Snapshot Logger and Jobs'
+,p_static_id=>'snapshot-logger-and-jobs'
+,p_execution_sequence=>20
+,p_action_type=>'NATIVE_PLSQL'
+,p_action_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_errors_24h   pls_integer;',
+'  l_enabled_jobs pls_integer;',
+'begin',
+'  select count(1)',
+'    into l_errors_24h',
+'    from logger_logs l',
+'   where l.logger_level = logger.g_error',
+'     and l.time_stamp  >= systimestamp - interval ''1'' day;',
+'',
+'  select count(1)',
+'    into l_enabled_jobs',
+'    from user_scheduler_jobs j',
+'   where j.enabled = ''TRUE'';',
+'',
+'  apex_automation.log_info(',
+'      p_message => ''Logger: '' || l_errors_24h || '' errors in 24h. Scheduler: ''',
+'                   || l_enabled_jobs || '' enabled jobs in this schema.''',
+'  );',
+'end;'))
+,p_action_clob_language=>'PLSQL'
+,p_location=>'LOCAL'
+,p_stop_execution_on_error=>false
+);
+end;
+/
+prompt --application/shared_components/automations/automation_heartbeat
+begin
+wwv_flow_imp_shared.create_automation(
+ p_id=>wwv_flow_imp.id(100240763097851209)
+,p_name=>'Automation Heartbeat'
+,p_static_id=>'heartbeat'
+,p_trigger_type=>'POLLING'
+,p_polling_interval=>'FREQ=MINUTELY;INTERVAL=30'
+,p_polling_status=>'ACTIVE'
+,p_result_type=>'ALWAYS'
+,p_error_handling_type=>'ABORT'
+,p_comment=>'Every 30 minutes. Always succeeds, so the automation log always has a healthy run.'
+);
+wwv_flow_imp_shared.create_automation_action(
+ p_id=>wwv_flow_imp.id(100240805977851209)
+,p_automation_id=>wwv_flow_imp.id(100240763097851209)
+,p_name=>'Log Heartbeat'
+,p_static_id=>'log-heartbeat'
+,p_execution_sequence=>10
+,p_action_type=>'NATIVE_PLSQL'
+,p_action_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'apex_automation.log_info(',
+'    p_message => ''Heartbeat OK at '' || to_char(systimestamp, ''YYYY-MM-DD HH24:MI:SS'')',
+');'))
+,p_action_clob_language=>'PLSQL'
+,p_location=>'LOCAL'
+,p_stop_execution_on_error=>true
+);
+end;
+/
+prompt --application/shared_components/automations/nightly_archive_export_broken
+begin
+wwv_flow_imp_shared.create_automation(
+ p_id=>wwv_flow_imp.id(100240510655851208)
+,p_name=>'Nightly Archive Export (broken)'
+,p_static_id=>'nightly-archive-export'
+,p_trigger_type=>'POLLING'
+,p_polling_interval=>'FREQ=DAILY;BYHOUR=2;BYMINUTE=0'
+,p_polling_status=>'ACTIVE'
+,p_result_type=>'ALWAYS'
+,p_error_handling_type=>'ABORT'
+,p_comment=>'Daily at 02:00. Fails on purpose (ORA-00942, the archive table does not exist) and reports itself to ErrorShield.'
+);
+wwv_flow_imp_shared.create_automation_action(
+ p_id=>wwv_flow_imp.id(100240621726851208)
+,p_automation_id=>wwv_flow_imp.id(100240510655851208)
+,p_name=>'Export Archive'
+,p_static_id=>'export-archive'
+,p_execution_sequence=>10
+,p_action_type=>'NATIVE_PLSQL'
+,p_action_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'begin',
+'  execute immediate ''insert into elab_incident_archive (shield_incident_id)''',
+'                 || '' select si.shield_incident_id from ersh_shield_incidents_vw si'';',
+'exception',
+'  when others then',
+'    elab_automation_api.report_failure(',
+'        p_static_id     => ''nightly-archive-export''',
+'      , p_sqlcode       => sqlcode',
+'      , p_error_message => sqlerrm',
+'    );',
+'    raise;',
+'end;'))
+,p_action_clob_language=>'PLSQL'
+,p_location=>'LOCAL'
+,p_error_message=>'Archive export failed.'
+,p_stop_execution_on_error=>true
+);
+end;
+/
+prompt --application/shared_components/automations/open_incidents_digest
+begin
+wwv_flow_imp_shared.create_automation(
+ p_id=>wwv_flow_imp.id(100239784129851207)
+,p_name=>'Open Incidents Digest'
+,p_static_id=>'open-incidents-digest'
+,p_trigger_type=>'POLLING'
+,p_polling_interval=>'FREQ=HOURLY;INTERVAL=1'
+,p_polling_status=>'ACTIVE'
+,p_result_type=>'ROWS'
+,p_location=>'LOCAL'
+,p_query_type=>'SQL'
+,p_query_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select i.shield_incident_id                                   as shield_incident_id',
+'     , i.component_label                                      as component_label',
+'     , i.occurrence_count                                     as occurrence_count',
+'  from ersh_shield_incidents_vw i',
+' where i.incident_status = ''OPEN''',
+' order by i.occurrence_count desc',
+' fetch first 10 rows only'))
+,p_pk_column_name=>'SHIELD_INCIDENT_ID'
+,p_max_rows_to_process=>10
+,p_commit_each_row=>false
+,p_error_handling_type=>'IGNORE'
+,p_comment=>'Hourly. One info message per open incident, top 10 by hits.'
+);
+wwv_flow_imp_shared.create_automation_action(
+ p_id=>wwv_flow_imp.id(100239856330851207)
+,p_automation_id=>wwv_flow_imp.id(100239784129851207)
+,p_name=>'Log Open Incident'
+,p_static_id=>'log-open-incident'
+,p_execution_sequence=>10
+,p_action_type=>'NATIVE_PLSQL'
+,p_action_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'apex_automation.log_info(',
+'    p_message => ''Incident #'' || :SHIELD_INCIDENT_ID || '' ('' || :COMPONENT_LABEL',
+'                 || '') is still open with '' || :OCCURRENCE_COUNT || '' hits.''',
+');'))
+,p_action_clob_language=>'PLSQL'
+,p_location=>'LOCAL'
+,p_stop_execution_on_error=>true
+);
+end;
+/
+prompt --application/shared_components/automations/batch_with_one_bad_row
+begin
+wwv_flow_imp_shared.create_automation(
+ p_id=>wwv_flow_imp.id(100240159381851207)
+,p_name=>'Batch With One Bad Row'
+,p_static_id=>'partial-batch'
+,p_trigger_type=>'API'
+,p_result_type=>'ROWS'
+,p_location=>'LOCAL'
+,p_query_type=>'SQL'
+,p_query_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select level                                                  as row_no',
+'  from dual',
+'connect by level <= 5'))
+,p_pk_column_name=>'ROW_NO'
+,p_commit_each_row=>true
+,p_error_handling_type=>'IGNORE'
+,p_comment=>'On demand. Five rows, row 3 fails (ORA-01476) and is skipped: 4 successful rows, 1 error row.'
+);
+wwv_flow_imp_shared.create_automation_action(
+ p_id=>wwv_flow_imp.id(100240206832851207)
+,p_automation_id=>wwv_flow_imp.id(100240159381851207)
+,p_name=>'Process Row'
+,p_static_id=>'process-row'
+,p_execution_sequence=>10
+,p_action_type=>'NATIVE_PLSQL'
+,p_action_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_ratio number;',
+'begin',
+'  l_ratio := 100 / (:ROW_NO - 3);',
+'',
+'  apex_automation.log_info(',
+'      p_message => ''Row '' || :ROW_NO || '' processed (ratio '' || round(l_ratio, 2) || '').''',
+'  );',
+'exception',
+'  when others then',
+'    elab_automation_api.report_failure(',
+'        p_static_id     => ''partial-batch''',
+'      , p_sqlcode       => sqlcode',
+'      , p_error_message => sqlerrm',
+'    );',
+'    raise;',
+'end;'))
+,p_action_clob_language=>'PLSQL'
+,p_location=>'LOCAL'
+,p_stop_execution_on_error=>true
+);
+end;
+/
+prompt --application/shared_components/automations/quiet_day_check
+begin
+wwv_flow_imp_shared.create_automation(
+ p_id=>wwv_flow_imp.id(100239945629851207)
+,p_name=>'Quiet Day Check'
+,p_static_id=>'quiet-day-check'
+,p_trigger_type=>'POLLING'
+,p_polling_interval=>'FREQ=DAILY;BYHOUR=7;BYMINUTE=0'
+,p_polling_status=>'ACTIVE'
+,p_result_type=>'NO_ROWS'
+,p_location=>'LOCAL'
+,p_query_type=>'SQL'
+,p_query_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select l.id                                                   as logger_log_id',
+'  from logger_logs l',
+' -- 2 = logger.g_error: package constants are not visible to plain SQL',
+' where l.logger_level = 2',
+'   and l.time_stamp  >= systimestamp - interval ''1'' day'))
+,p_error_handling_type=>'ABORT'
+,p_comment=>'Daily at 07:00. Its action only runs when the query returns NO rows (a day with zero errors).'
+);
+wwv_flow_imp_shared.create_automation_action(
+ p_id=>wwv_flow_imp.id(100240083496851207)
+,p_automation_id=>wwv_flow_imp.id(100239945629851207)
+,p_name=>'Log Quiet Day'
+,p_static_id=>'log-quiet-day'
+,p_execution_sequence=>10
+,p_action_type=>'NATIVE_PLSQL'
+,p_action_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'apex_automation.log_info(',
+'    p_message => ''No Logger errors in the last 24 hours.''',
+');'))
+,p_action_clob_language=>'PLSQL'
+,p_location=>'LOCAL'
+,p_stop_execution_on_error=>true
+);
+end;
+/
+prompt --application/shared_components/automations/regression_watch
+begin
+wwv_flow_imp_shared.create_automation(
+ p_id=>wwv_flow_imp.id(100238831596851204)
+,p_name=>'Regression Watch'
+,p_static_id=>'regression-watch'
+,p_trigger_type=>'POLLING'
+,p_polling_interval=>'FREQ=MINUTELY;INTERVAL=30'
+,p_polling_status=>'ACTIVE'
+,p_result_type=>'ROWS'
+,p_location=>'LOCAL'
+,p_query_type=>'TABLE'
+,p_query_table=>'ERSH_SHIELD_INCIDENTS_VW'
+,p_query_where=>'incident_status = ''REGRESSION'''
+,p_include_rowid_column=>false
+,p_pk_column_name=>'SHIELD_INCIDENT_ID'
+,p_max_rows_to_process=>25
+,p_commit_each_row=>false
+,p_error_handling_type=>'IGNORE'
+,p_comment=>'Every 30 minutes. Warns about every resolved incident that came back.'
+);
+wwv_flow_imp_shared.create_automation_action(
+ p_id=>wwv_flow_imp.id(100238912794851205)
+,p_automation_id=>wwv_flow_imp.id(100238831596851204)
+,p_name=>'Warn Regression'
+,p_static_id=>'warn-regression'
+,p_execution_sequence=>10
+,p_action_type=>'NATIVE_PLSQL'
+,p_action_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'apex_automation.log_warn(',
+'    p_message => ''Regression: incident #'' || :SHIELD_INCIDENT_ID',
+'                 || '' was resolved and is failing again.''',
+');'))
+,p_action_clob_language=>'PLSQL'
+,p_location=>'LOCAL'
+,p_stop_execution_on_error=>true
+);
+end;
+/
+prompt --application/shared_components/automations/retry_queue_drainer_disables_itself_on_error
+begin
+wwv_flow_imp_shared.create_automation(
+ p_id=>wwv_flow_imp.id(100239003618851205)
+,p_name=>'Retry Queue Drainer (disables itself on error)'
+,p_static_id=>'retry-queue-drainer'
+,p_trigger_type=>'POLLING'
+,p_polling_interval=>'FREQ=HOURLY;INTERVAL=1'
+,p_polling_status=>'ACTIVE'
+,p_result_type=>'ALWAYS'
+,p_error_handling_type=>'DISABLE'
+,p_comment=>'Hourly. Fails on purpose (ORA-06502, a non-numeric string); its error handling is "disable", so the first failure switches it off.'
+);
+wwv_flow_imp_shared.create_automation_action(
+ p_id=>wwv_flow_imp.id(100239142938851206)
+,p_automation_id=>wwv_flow_imp.id(100239003618851205)
+,p_name=>'Drain Queue'
+,p_static_id=>'drain-queue'
+,p_execution_sequence=>10
+,p_action_type=>'NATIVE_PLSQL'
+,p_action_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'declare',
+'  l_batch_size number;',
+'begin',
+'  l_batch_size := to_number(''N/A'');',
+'exception',
+'  when others then',
+'    elab_automation_api.report_failure(',
+'        p_static_id     => ''retry-queue-drainer''',
+'      , p_sqlcode       => sqlcode',
+'      , p_error_message => sqlerrm',
+'    );',
+'    raise;',
+'end;'))
+,p_action_clob_language=>'PLSQL'
+,p_location=>'LOCAL'
+,p_stop_execution_on_error=>true
+);
+end;
+/
+prompt --application/shared_components/automations/weekly_resolved_incident_purge_dry_run
+begin
+wwv_flow_imp_shared.create_automation(
+ p_id=>wwv_flow_imp.id(100240367938851208)
+,p_name=>'Weekly Resolved Incident Purge (dry run)'
+,p_static_id=>'weekly-resolved-purge'
+,p_trigger_type=>'POLLING'
+,p_polling_interval=>'FREQ=WEEKLY;BYDAY=SUN;BYHOUR=3;BYMINUTE=0'
+,p_polling_status=>'DISABLED'
+,p_result_type=>'ROWS'
+,p_location=>'LOCAL'
+,p_query_type=>'SQL'
+,p_query_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'select si.shield_incident_id                                  as shield_incident_id',
+'  from ersh_shield_incidents_vw si',
+' where si.resolved_yn = ''Y''',
+'   and si.resolved_on < systimestamp - interval ''90'' day'))
+,p_pk_column_name=>'SHIELD_INCIDENT_ID'
+,p_max_rows_to_process=>500
+,p_commit_each_row=>false
+,p_error_handling_type=>'ABORT'
+,p_comment=>'Disabled on purpose, never runs. Dry run only: it would log, not delete.'
+);
+wwv_flow_imp_shared.create_automation_action(
+ p_id=>wwv_flow_imp.id(100240431650851208)
+,p_automation_id=>wwv_flow_imp.id(100240367938851208)
+,p_name=>'Log Purge Candidate'
+,p_static_id=>'log-purge-candidate'
+,p_execution_sequence=>10
+,p_action_type=>'NATIVE_PLSQL'
+,p_action_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'apex_automation.log_info(',
+'    p_message => ''Would purge resolved incident #'' || :SHIELD_INCIDENT_ID || ''.''',
+');'))
+,p_action_clob_language=>'PLSQL'
+,p_location=>'LOCAL'
+,p_stop_execution_on_error=>true
+);
 end;
 /
 prompt --application/shared_components/security/authentications/application_express_accounts

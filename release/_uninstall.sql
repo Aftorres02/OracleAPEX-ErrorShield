@@ -123,6 +123,8 @@ begin
   drop_if_exists('PACKAGE',    'LOGGER');
 
   -- Views
+  -- The three ERSH_APEX_AUTOMATION* views are no longer installed (ERSH-053);
+  -- they stay here so an older install gets cleaned up.
   drop_if_exists('VIEW',       'ERSH_APEX_AUTOMATION_MESSAGES_VW');
   drop_if_exists('VIEW',       'ERSH_APEX_AUTOMATION_EXECUTIONS_VW');
   drop_if_exists('VIEW',       'ERSH_APEX_AUTOMATIONS_VW');

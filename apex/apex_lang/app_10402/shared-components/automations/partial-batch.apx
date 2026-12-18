@@ -2,10 +2,8 @@ automation partial-batch (
     name: Batch With One Bad Row
     execution {
         type: onDemand
-        actionsInitiatedOn: rowsReturned
     }
     source {
-        location: localDatabase
         type: sqlQuery
         sqlQuery:
             ```sql
@@ -19,7 +17,6 @@ automation partial-batch (
     }
     actionExecution {
         commit: eachRow
-        actionErrorHandling: ignore
     }
     comments {
         comments: On demand. Five rows, row 3 fails (ORA-01476) and is skipped: 4 successful rows, 1 error row.
@@ -29,21 +26,19 @@ automation partial-batch (
         name: Process Row
         type: executeCode
         source {
-            location: localDatabase
-            language: plsql
             plsqlCode:
                 ```plsql
                 declare
                   l_ratio number;
                 begin
                   l_ratio := 100 / (:ROW_NO - 3);
-
+                
                   apex_automation.log_info(
                       p_message => 'Row ' || :ROW_NO || ' processed (ratio ' || round(l_ratio, 2) || ').'
                   );
                 exception
                   when others then
-                    ersh_demo_automation_api.report_failure(
+                    elab_automation_api.report_failure(
                         p_static_id     => 'partial-batch'
                       , p_sqlcode       => sqlcode
                       , p_error_message => sqlerrm
@@ -55,8 +50,7 @@ automation partial-batch (
         execution {
             sequence: 10
         }
-        error {
-            stopExecutionOnError: true
-        }
     )
+
 )
+

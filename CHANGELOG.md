@@ -96,11 +96,32 @@ ahead of the first public release, `0.9.0`.
   `select` (`ERSH-030`).
 - Default owner schema name standardized to `LOGGER_USER` across scripts
   and docs (`ERSH-034`).
-- 11 `ersh_*_vw` views extracted out of inline SQL previously embedded in
+- 8 `ersh_*_vw` views extracted out of inline SQL previously embedded in
   the admin app's job pages.
 - Coding standards are now consumed as a git submodule at `.claude/` from
   [OracleApex-Code-Standards](https://github.com/Aftorres02/OracleApex-Code-Standards)
   instead of an in-repo `AGENTS.md` (`ERSH-019`).
+- The Error Lab demo app (10402) now owns ten APEX Automations, moved from
+  the former Automation Lab app (10403). They run in the consumer
+  workspace with the lab's other example code, through the new
+  `elab_automation_api` package. `install_error_lab.sql` enables their
+  schedules and runs each one once. Three fail on purpose and report to
+  ErrorShield, so they show on the admin app's Incidents page, component
+  "Automations" (`ERSH-053`).
+
+### Removed
+
+- "APEX Automations" page (1600) from the admin app (10400), with its
+  navigation menu and breadcrumb entries. Inside an APEX session, APEX's
+  automation views only return the running app's workspace, so the page
+  could never list a consumer's automations (`ERSH-053`).
+- Views `ersh_apex_automations_vw`, `ersh_apex_automation_executions_vw`
+  and `ersh_apex_automation_messages_vw`, used only by page 1600.
+  `release/_uninstall.sql` still drops them from older installs
+  (`ERSH-053`).
+- Automation Lab demo app (10403), `demos/automation_lab/` and
+  `ersh_demo_automation_api`. Its automations moved to the Error Lab
+  (`ERSH-053`).
 
 ### Fixed
 

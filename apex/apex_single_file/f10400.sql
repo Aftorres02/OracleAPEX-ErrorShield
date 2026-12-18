@@ -19,7 +19,7 @@ whenever sqlerror exit sql.sqlcode rollback
 begin
 wwv_flow_imp.import_begin (
  p_version_yyyy_mm_dd=>'2026.03.30'
-,p_release=>'26.1.5'
+,p_release=>'26.1.6'
 ,p_default_workspace_id=>15633453762491019
 ,p_default_application_id=>10400
 ,p_default_id_offset=>0
@@ -33,15 +33,15 @@ prompt APPLICATION 10400 - Error Shield
 -- Application Export:
 --   Application:     10400
 --   Name:            Error Shield
---   Date and Time:   03:22 Monday October 19, 2026
+--   Date and Time:   22:13 Thursday December 17, 2026
 --   Exported By:     LOGGER_USER
 --   Flashback:       0
 --   Export Type:     Application Export
---     Pages:                     20
---       Items:                   57
+--     Pages:                     19
+--       Items:                   56
 --       Validations:              1
 --       Processes:               20
---       Regions:                 50
+--       Regions:                 46
 --       Buttons:                 23
 --       Dynamic Actions:          3
 --     Shared Components:
@@ -50,7 +50,7 @@ prompt APPLICATION 10400 - Error Shield
 --       Navigation:
 --         Lists:                  3
 --         Breadcrumbs:            1
---           Entries:             11
+--           Entries:             10
 --       Security:
 --         Authentication:         1
 --         Authorization:          1
@@ -63,7 +63,7 @@ prompt APPLICATION 10400 - Error Shield
 --       Reports:
 --       E-Mail:
 --     Supporting Objects:  Included
---   Version:         26.1.5
+--   Version:         26.1.6
 --   Instance ID:     9052336394712143
 --
 
@@ -118,7 +118,7 @@ wwv_imp_workspace.create_flow(
 ,p_substitution_string_01=>'APP_NAME'
 ,p_substitution_value_01=>'Error Shield'
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_app_file_prefix,'')
-,p_files_version=>2461333032052
+,p_files_version=>2461392221318
 ,p_print_server_type=>'INSTANCE'
 ,p_file_storage=>'DB'
 ,p_is_pwa=>'Y'
@@ -350,16 +350,6 @@ wwv_flow_imp_shared.create_list_item(
 ,p_list_item_current_type=>'TARGET_PAGE'
 );
 wwv_flow_imp_shared.create_list_item(
- p_id=>wwv_flow_imp.id(428265892990285620)
-,p_list_item_display_sequence=>120
-,p_list_item_link_text=>'APEX automations'
-,p_static_id=>'apex-automations'
-,p_list_item_link_target=>'f?p=&APP_ID.:1600:&SESSION.::&DEBUG.'
-,p_parent_list_item_id=>wwv_flow_imp.id(422972072521875614)
-,p_list_item_current_type=>'COLON_DELIMITED_PAGE_LIST'
-,p_list_item_current_for_pages=>'1600'
-);
-wwv_flow_imp_shared.create_list_item(
  p_id=>wwv_flow_imp.id(382142791505074935)
 ,p_list_item_display_sequence=>30
 ,p_list_item_link_text=>'Application Preferences'
@@ -424,7 +414,7 @@ wwv_flow_imp_shared.create_list_item(
 ,p_static_id=>'jobs-dashboard'
 ,p_list_item_link_target=>'f?p=&APP_ID.:1000:&SESSION.::&DEBUG.'
 ,p_list_item_current_type=>'COLON_DELIMITED_PAGE_LIST'
-,p_list_item_current_for_pages=>'1000,1100,1200,1300,1400,1500,1600'
+,p_list_item_current_for_pages=>'1000,1100,1200,1300,1400,1500'
 );
 wwv_flow_imp_shared.create_list_item(
  p_id=>wwv_flow_imp.id(382489367394296420)
@@ -829,14 +819,6 @@ wwv_flow_imp_shared.create_menu_option(
 ,p_page_id=>10000
 );
 wwv_flow_imp_shared.create_menu_option(
- p_id=>wwv_flow_imp.id(428267012336285621)
-,p_parent_id=>wwv_flow_imp.id(422972960694875614)
-,p_short_name=>'APEX automations'
-,p_static_id=>'apex-automations'
-,p_link=>'f?p=&APP_ID.:1600:&SESSION.::&DEBUG.'
-,p_page_id=>1600
-);
-wwv_flow_imp_shared.create_menu_option(
  p_id=>wwv_flow_imp.id(381906352478018350)
 ,p_short_name=>'Home'
 ,p_static_id=>'home'
@@ -953,7 +935,7 @@ wwv_flow_imp_shared.create_theme(
 ,p_default_required_label=>1610598484065263269
 ,p_default_navbar_list_template=>2849019392706229583
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_theme_file_prefix(42),'#APEX_FILES#themes/theme_42/26.1/')
-,p_files_version=>2461333032052
+,p_files_version=>2461392221319
 ,p_icon_library=>'FONTAPEX'
 ,p_javascript_file_urls=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '#APEX_FILES#libraries/apex/#MIN_DIRECTORY#widget.stickyWidget#MIN#.js?v=#APEX_VERSION#',
@@ -1825,7 +1807,7 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_sort_direction_1=>'DESC'
 );
 wwv_flow_imp_page.create_worksheet_condition(
- p_id=>wwv_flow_imp.id(52466829172307640)
+ p_id=>wwv_flow_imp.id(100246424480862210)
 ,p_report_id=>wwv_flow_imp.id(19836682997484688)
 ,p_static_id=>'pending-filter'
 ,p_condition_type=>'FILTER'
@@ -1850,7 +1832,7 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_sort_direction_1=>'DESC'
 );
 wwv_flow_imp_page.create_worksheet_condition(
- p_id=>wwv_flow_imp.id(52466969592307645)
+ p_id=>wwv_flow_imp.id(100246538996862224)
 ,p_report_id=>wwv_flow_imp.id(19836952520484707)
 ,p_static_id=>'regressions-filter'
 ,p_condition_type=>'FILTER'
@@ -1875,7 +1857,7 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_sort_direction_1=>'DESC'
 );
 wwv_flow_imp_page.create_worksheet_condition(
- p_id=>wwv_flow_imp.id(52467091513307646)
+ p_id=>wwv_flow_imp.id(100246648826862225)
 ,p_report_id=>wwv_flow_imp.id(19837162877484801)
 ,p_static_id=>'resolved-filter'
 ,p_condition_type=>'FILTER'
@@ -1993,7 +1975,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_column=>8
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(52467176877307651)
+ p_id=>wwv_flow_imp.id(100246791417862230)
 ,p_branch_name=>'Go to Found Incident'
 ,p_branch_action=>'f?p=&APP_ID.:110:&SESSION.::&DEBUG.::P110_SHIELD_INCIDENT_ID:&P100_FOUND_INCIDENT_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -3904,7 +3886,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(52467734324307821)
+ p_id=>wwv_flow_imp.id(100247348430862344)
 ,p_branch_action=>'f?p=&APP_ID.:400:&SESSION.::&DEBUG.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
 ,p_branch_type=>'REDIRECT_URL'
@@ -4732,7 +4714,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_security_scheme=>wwv_flow_imp.id(382097282347018512)
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(52468108417307828)
+ p_id=>wwv_flow_imp.id(100247551202862351)
 ,p_branch_name=>'Back to Jobs Dashboard'
 ,p_branch_action=>'f?p=&APP_ID.:1000:&SESSION.::&DEBUG.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -6139,423 +6121,6 @@ wwv_flow_imp_page.create_page_plug(
 );
 end;
 /
-prompt --application/pages/page_01600
-begin
-wwv_flow_imp_page.create_page(
- p_id=>1600
-,p_name=>'APEX Automations'
-,p_alias=>'APEX-AUTOMATIONS'
-,p_step_title=>'APEX Automations'
-,p_autocomplete_on_off=>'OFF'
-,p_group_id=>wwv_flow_imp.id(422974168485887415)
-,p_step_template=>4073832297226169690
-,p_page_template_options=>'#DEFAULT#'
-,p_protection_level=>'C'
-);
-wwv_flow_imp_page.create_report_region(
- p_id=>wwv_flow_imp.id(428289904590424233)
-,p_name=>'Automations'
-,p_static_id=>'automations'
-,p_template=>4073835273271169698
-,p_display_sequence=>20
-,p_include_in_reg_disp_sel_yn=>'Y'
-,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
-,p_component_template_options=>'#DEFAULT#:t-Report--altRowsDefault:t-Report--rowHighlight'
-,p_source_type=>'NATIVE_SQL_REPORT'
-,p_query_type=>'TABLE'
-,p_query_table=>'ERSH_APEX_AUTOMATIONS_VW'
-,p_include_rowid_column=>false
-,p_ajax_enabled=>'Y'
-,p_lazy_loading=>false
-,p_query_row_template=>2540130677583398057
-,p_query_num_rows=>15
-,p_query_options=>'DERIVED_REPORT_COLUMNS'
-,p_query_num_rows_type=>'NEXT_PREVIOUS_LINKS'
-,p_pagination_display_position=>'BOTTOM_RIGHT'
-,p_csv_output=>'N'
-,p_prn_output=>'N'
-,p_sort_null=>'L'
-,p_plug_query_strip_html=>'N'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428290035832424234)
-,p_query_column_id=>1
-,p_column_alias=>'APPLICATION_ID'
-,p_column_display_sequence=>10
-,p_column_heading=>'Application Id'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428290103981424235)
-,p_query_column_id=>2
-,p_column_alias=>'APPLICATION_NAME'
-,p_column_display_sequence=>20
-,p_column_heading=>'Application Name'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428290220347424236)
-,p_query_column_id=>3
-,p_column_alias=>'AUTOMATION_NAME'
-,p_column_display_sequence=>30
-,p_column_heading=>'Automation Name'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428291514273424249)
-,p_query_column_id=>16
-,p_column_alias=>'BUILD_OPTION'
-,p_column_display_sequence=>160
-,p_column_heading=>'Build Option'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428291689688424250)
-,p_query_column_id=>17
-,p_column_alias=>'COMPONENT_COMMENT'
-,p_column_display_sequence=>170
-,p_column_heading=>'Component Comment'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428291451711424248)
-,p_query_column_id=>15
-,p_column_alias=>'ERROR_HANDLING_TYPE'
-,p_column_display_sequence=>150
-,p_column_heading=>'Error Handling Type'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428290724685424241)
-,p_query_column_id=>8
-,p_column_alias=>'LAST_RUN_ON'
-,p_column_display_sequence=>80
-,p_column_heading=>'Last Run On'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428320694860523301)
-,p_query_column_id=>18
-,p_column_alias=>'LAST_UPDATED_ON'
-,p_column_display_sequence=>180
-,p_column_heading=>'Last Updated On'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428291312730424247)
-,p_query_column_id=>14
-,p_column_alias=>'MAX_ROWS_TO_PROCESS'
-,p_column_display_sequence=>140
-,p_column_heading=>'Max Rows To Process'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428290824117424242)
-,p_query_column_id=>9
-,p_column_alias=>'NEXT_RUN_ON'
-,p_column_display_sequence=>90
-,p_column_heading=>'Next Run On'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428290576803424239)
-,p_query_column_id=>6
-,p_column_alias=>'POLLING_INTERVAL'
-,p_column_display_sequence=>60
-,p_column_heading=>'Polling Interval'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428290677592424240)
-,p_query_column_id=>7
-,p_column_alias=>'POLLING_STATUS'
-,p_column_display_sequence=>70
-,p_column_heading=>'Polling Status'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428291099137424244)
-,p_query_column_id=>11
-,p_column_alias=>'QUERY_TYPE'
-,p_column_display_sequence=>110
-,p_column_heading=>'Query Type'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428290949340424243)
-,p_query_column_id=>10
-,p_column_alias=>'RESULT_TYPE'
-,p_column_display_sequence=>100
-,p_column_heading=>'Result Type'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428290370606424237)
-,p_query_column_id=>4
-,p_column_alias=>'STATIC_ID'
-,p_column_display_sequence=>40
-,p_column_heading=>'Static Id'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428291291349424246)
-,p_query_column_id=>13
-,p_column_alias=>'TABLE_NAME'
-,p_column_display_sequence=>130
-,p_column_heading=>'Table Name'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428291149043424245)
-,p_query_column_id=>12
-,p_column_alias=>'TABLE_OWNER'
-,p_column_display_sequence=>120
-,p_column_heading=>'Table Owner'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428290429634424238)
-,p_query_column_id=>5
-,p_column_alias=>'TRIGGER_TYPE'
-,p_column_display_sequence=>50
-,p_column_heading=>'Trigger Type'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_page_plug(
- p_id=>wwv_flow_imp.id(428266663039285620)
-,p_plug_name=>'Breadcrumb'
-,p_static_id=>'breadcrumb'
-,p_region_template_options=>'#DEFAULT#:t-BreadcrumbRegion--useBreadcrumbTitle'
-,p_component_template_options=>'#DEFAULT#'
-,p_plug_template=>2532939663579242476
-,p_plug_display_sequence=>10
-,p_plug_display_point=>'REGION_POSITION_01'
-,p_plug_item_display_point=>'ABOVE'
-,p_location=>null
-,p_menu_id=>wwv_flow_imp.id(381906105739018350)
-,p_plug_source_type=>'NATIVE_BREADCRUMB'
-,p_menu_template_id=>4073839682315169711
-);
-wwv_flow_imp_page.create_report_region(
- p_id=>wwv_flow_imp.id(428320785947523302)
-,p_name=>unistr('Executions \00B7 7 days')
-,p_static_id=>'executions-7-days'
-,p_template=>4073835273271169698
-,p_display_sequence=>40
-,p_include_in_reg_disp_sel_yn=>'Y'
-,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
-,p_component_template_options=>'#DEFAULT#:t-Report--stretch:t-Report--altRowsDefault:t-Report--rowHighlight'
-,p_source_type=>'NATIVE_SQL_REPORT'
-,p_query_type=>'TABLE'
-,p_query_table=>'ERSH_APEX_AUTOMATION_EXECUTIONS_VW'
-,p_include_rowid_column=>false
-,p_ajax_enabled=>'Y'
-,p_lazy_loading=>false
-,p_query_row_template=>2540130677583398057
-,p_query_num_rows=>15
-,p_query_options=>'DERIVED_REPORT_COLUMNS'
-,p_query_num_rows_type=>'NEXT_PREVIOUS_LINKS'
-,p_pagination_display_position=>'BOTTOM_RIGHT'
-,p_csv_output=>'N'
-,p_prn_output=>'N'
-,p_sort_null=>'L'
-,p_plug_query_strip_html=>'N'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428320983955523304)
-,p_query_column_id=>2
-,p_column_alias=>'APPLICATION_ID'
-,p_column_display_sequence=>20
-,p_column_heading=>'Application Id'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428321017873523305)
-,p_query_column_id=>3
-,p_column_alias=>'AUTOMATION_NAME'
-,p_column_display_sequence=>30
-,p_column_heading=>'Automation Name'
-,p_column_link=>'f?p=&APP_ID.:1600:&SESSION.::&DEBUG.:1600:P1600_LOG_ID:#LOG_ID#'
-,p_column_linktext=>'#AUTOMATION_NAME#'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428321407951523309)
-,p_query_column_id=>7
-,p_column_alias=>'DURATION_SECS'
-,p_column_display_sequence=>70
-,p_column_heading=>'Duration Secs'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428321616453523311)
-,p_query_column_id=>9
-,p_column_alias=>'ERROR_ROW_COUNT'
-,p_column_display_sequence=>90
-,p_column_heading=>'Error Row Count'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428321296942523307)
-,p_query_column_id=>5
-,p_column_alias=>'IS_JOB'
-,p_column_display_sequence=>50
-,p_column_heading=>'Is Job'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428320839193523303)
-,p_query_column_id=>1
-,p_column_alias=>'LOG_ID'
-,p_column_display_sequence=>10
-,p_column_heading=>'Log Id'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428321371910523308)
-,p_query_column_id=>6
-,p_column_alias=>'STARTED_AT'
-,p_column_display_sequence=>60
-,p_column_heading=>'Started At'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428321135751523306)
-,p_query_column_id=>4
-,p_column_alias=>'STATUS'
-,p_column_display_sequence=>40
-,p_column_heading=>'Status'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428321521406523310)
-,p_query_column_id=>8
-,p_column_alias=>'SUCCESSFUL_ROW_COUNT'
-,p_column_display_sequence=>80
-,p_column_heading=>'Successful Row Count'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_region(
- p_id=>wwv_flow_imp.id(428321756780523312)
-,p_name=>'Messages'
-,p_static_id=>'messages'
-,p_template=>4073835273271169698
-,p_display_sequence=>50
-,p_include_in_reg_disp_sel_yn=>'Y'
-,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
-,p_component_template_options=>'#DEFAULT#:t-Report--altRowsDefault:t-Report--rowHighlight'
-,p_source_type=>'NATIVE_SQL_REPORT'
-,p_query_type=>'TABLE'
-,p_query_table=>'ERSH_APEX_AUTOMATION_MESSAGES_VW'
-,p_query_where=>'(:P1600_LOG_ID is null or automation_log_id = :P1600_LOG_ID)'
-,p_include_rowid_column=>false
-,p_display_when_condition=>'P1600_LOG_ID'
-,p_display_condition_type=>'ITEM_IS_NOT_NULL'
-,p_ajax_enabled=>'Y'
-,p_ajax_items_to_submit=>'P1600_LOG_ID'
-,p_lazy_loading=>false
-,p_query_row_template=>2540130677583398057
-,p_query_num_rows=>15
-,p_query_options=>'DERIVED_REPORT_COLUMNS'
-,p_query_num_rows_type=>'NEXT_PREVIOUS_LINKS'
-,p_pagination_display_position=>'BOTTOM_RIGHT'
-,p_csv_output=>'N'
-,p_prn_output=>'N'
-,p_sort_null=>'L'
-,p_plug_query_strip_html=>'N'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428322104543523316)
-,p_query_column_id=>4
-,p_column_alias=>'ACTION_NAME'
-,p_column_display_sequence=>40
-,p_column_heading=>'Action Name'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428321864250523313)
-,p_query_column_id=>1
-,p_column_alias=>'AUTOMATION_LOG_ID'
-,p_column_display_sequence=>10
-,p_column_heading=>'Automation Log Id'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428322303494523318)
-,p_query_column_id=>6
-,p_column_alias=>'MESSAGE'
-,p_column_display_sequence=>60
-,p_column_heading=>'Message'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428321943253523314)
-,p_query_column_id=>2
-,p_column_alias=>'MESSAGE_AT'
-,p_column_display_sequence=>20
-,p_column_heading=>'Message At'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428322072148523315)
-,p_query_column_id=>3
-,p_column_alias=>'MESSAGE_TYPE'
-,p_column_display_sequence=>30
-,p_column_heading=>'Message Type'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_report_columns(
- p_id=>wwv_flow_imp.id(428322231018523317)
-,p_query_column_id=>5
-,p_column_alias=>'PK_VALUE'
-,p_column_display_sequence=>50
-,p_column_heading=>'Pk Value'
-,p_derived_column=>'N'
-,p_include_in_export=>'Y'
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(428322449998523319)
-,p_name=>'P1600_LOG_ID'
-,p_item_sequence=>10
-,p_source_type=>'ALWAYS_NULL'
-,p_display_as=>'NATIVE_HIDDEN'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'value_protected', 'Y')).to_clob
-);
-end;
-/
 prompt --application/pages/page_09999
 begin
 wwv_flow_imp_page.create_page(
@@ -6882,7 +6447,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(52469417766307982)
+ p_id=>wwv_flow_imp.id(100248595569862432)
 ,p_branch_name=>'Branch to Admin Page'
 ,p_branch_action=>'f?p=&APP_ID.:10000:&SESSION.::&DEBUG.:RP&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
